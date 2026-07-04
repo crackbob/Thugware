@@ -12,36 +12,21 @@ export default function (hooks) {
 
     ts.init = function () {
         ts.initialized = true;
-        const originalOnMessage = hooks.meetingSocket.handlers.onMessage;
+        const originalOnMessage = hooks.eventBusClass.getInstance().notifyCommandSocoket;
 
-        hooks.meetingSocket.handlers.onMessage = function(event) {
-            let packetData;
-
-            try {
-                packetData = JSON.parse(event.data);
-            } catch (e) {
-                return originalOnMessage.apply(this, arguments);
-            }
-
+        hooks.eventBusClass.getInstance().notifyCommandSocoket = function(data) {
             let canceled = false;
             const context = {
                 cancel: () => { canceled = true; }
             };
 
             for (const handler of ts.packetHandlers) {
-                handler(packetData, context);
+                handler(data, context);
                 if (canceled) return;
             }
 
-            const modifiedEvent = new MessageEvent("message", {
-                data: JSON.stringify(packetData),
-                origin: event.origin,
-                lastEventId: event.lastEventId,
-                source: event.source,
-                ports: event.ports
-            });
 
-            return originalOnMessage.call(this, modifiedEvent);
+            return originalOnMessage.call(this, data);
         };
     }
 

@@ -13,8 +13,12 @@ export default function (scope) {
             return cache.wpRequire;
         },
 
+        get eventBusClass () {
+            return cache.eventBusClass ??= Object.values(this.findModule("getEventBus(){"))[0];
+        },
+
         get receivePacket() {
-            return cache.receivePacket ??= Thugware.hooks.findModuleFn(`.notifyCommandSocoket(`); // that is NOT my misspelling, its actually called that in zoom
+            return cache.receivePacket ??= this.findModuleFn(`.notifyCommandSocoket(`); // that is NOT my misspelling, its actually called that in zoom
         },
 
         get store() {
