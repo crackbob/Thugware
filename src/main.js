@@ -15,6 +15,7 @@ import ReactionSpammer from "./Modules/ReactionSpammer";
 import RecordMembers from "./Modules/RecordMembers";
 import SpamRequestAI from "./Modules/SpamRequestAI";
 import SpamSSControl from "./Modules/SpamSSControl";
+import SpoofHardware from "./Modules/SpoofHardware";
 import SDK from "./SDK/SDK"
 import Panel from "./UI/Panel"
 
@@ -46,6 +47,8 @@ if (!alreadyInjected) {
     ThugwarePanel.addButton("Force Web Join", ForceWebJoin.bind(mainSDKInstance));
 
     ThugwarePanel.addButton("Anti Fingerprint", AntiFingerprint.bind(mainSDKInstance), true);
+    ThugwarePanel.addButton("Spoof Hardware", SpoofHardware.bind(mainSDKInstance));
+
     AntiFingerprint(); // on by default
 
 }
