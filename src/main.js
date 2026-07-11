@@ -18,6 +18,7 @@ import SpamSSControl from "./Modules/SpamSSControl";
 import SpoofHardware from "./Modules/SpoofHardware";
 import SDK from "./SDK/SDK"
 import Panel from "./UI/Panel"
+import config from "./config.js"
 
 let alreadyInjected = !!top?.Thugware || window?.thugbot;
 
@@ -30,10 +31,60 @@ if (!alreadyInjected) {
 
     let ThugwarePanel = new Panel("THUGWARE", true);
     ThugwarePanel.addButton("Hand Spammer", HandSpammer.bind(mainSDKInstance));
-    ThugwarePanel.addButton("Name Spammer", NameSpammer.bind(mainSDKInstance));
-    ThugwarePanel.addButton("Reaction Spammer", ReactionSpammer.bind(mainSDKInstance));
+    ThugwarePanel.addButton("Name Spammer", NameSpammer.bind(mainSDKInstance), false, {
+        title: "Name Spammer Settings",
+        defaultSettings: {
+            names: config.namesList.join(", ")
+        },
+        fields: [
+            {
+                name: "names",
+                label: "Names",
+                type: "textarea",
+                placeholder: "comma separated names"
+            }
+        ]
+    });
+
+    ThugwarePanel.addButton("Reaction Spammer", ReactionSpammer.bind(mainSDKInstance), false, {
+        title: "Reaction Spammer Settings",
+        defaultSettings: {
+            reactions: config.reactionList.join(", ")
+        },
+        fields: [
+            {
+                name: "reactions",
+                label: "Reactions",
+                type: "textarea",
+                placeholder: "comma separated reactions"
+            }
+        ]
+    });
+
     ThugwarePanel.addButton("Auto Unmute", AutoUnmute.bind(mainSDKInstance));
-    ThugwarePanel.addButton("Chat Spammer", ChatSpammer.bind(mainSDKInstance));
+
+    ThugwarePanel.addButton("Chat Spammer", ChatSpammer.bind(mainSDKInstance), false, {
+        title: "Chat Spammer Settings",
+        defaultSettings: {
+            message: "",
+            memberName: ""
+        },
+        fields: [
+            {
+                name: "message",
+                label: "Message",
+                type: "textarea",
+                placeholder: "Message to spam"
+            },
+            {
+                name: "memberName",
+                label: "Member name",
+                type: "text",
+                placeholder: "OPTIONAL"
+            }
+        ]
+    });
+
     ThugwarePanel.addButton("Request AI Spammer", SpamRequestAI.bind(mainSDKInstance));
     ThugwarePanel.addButton("Spam Screenshare Control", SpamSSControl.bind(mainSDKInstance));
     ThugwarePanel.addButton("Auto Rejoin", AutoRejoin.bind(mainSDKInstance));

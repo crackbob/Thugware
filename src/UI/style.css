@@ -27,13 +27,33 @@
 }
 
 .Thugware-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    overflow: visible;
     padding: 8px 12px;
     width: 100%;
-    border: #141416 1px solid;
+    border: 1px solid transparent;
     cursor: pointer;
     background-color: rgb(26 26 26 / 75%);
     color: white;
     font-size: 15px;
+    outline: none;
+    text-align: left;
+}
+
+.Thugware-settings-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: rgb(41 255 0 / 90%);
+    font-size: 20px;
+    line-height: 1;
 }
 
 .Thugware-button-container {
@@ -42,4 +62,66 @@
     overflow-y: scroll;
     scrollbar-color: #29ff00 #000000;
     scrollbar-width: thin;
+}
+
+.Thugware-settings-drawer {
+    position: static;
+    z-index: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 0 8px 8px;
+    box-sizing: border-box;
+    background: rgb(0 0 0 / 55%);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: white;
+}
+
+.Thugware-settings-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.Thugware-settings-label {
+    flex: 0 0 90px;
+    font-size: 12px;
+    color: rgb(220, 220, 220);
+    text-align: left;
+}
+
+.Thugware-settings-control {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.Thugware-settings-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    background: rgb(26 26 26 / 75%);
+    color: white;
+    padding: 6px 8px;
+    resize: vertical;
+    min-height: 32px;
+    outline: none;
+}
+
+.Thugware-settings-input[type="checkbox"] {
+    width: auto;
+    min-height: auto;
+    accent-color: rgb(41 255 0);
+}
+
+textarea.Thugware-settings-input {
+    min-height: 72px;
+}
+
+.Thugware-settings-empty {
+    padding: 4px 0;
+    color: rgb(220, 220, 220);
+    font-size: 12px;
 }

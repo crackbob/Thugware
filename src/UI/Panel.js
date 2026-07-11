@@ -13,7 +13,7 @@ export default class {
         this.panel = document.createElement('div');
         this.panel.className = "Thugware-panel";
         document.body.appendChild(this.panel);
-        
+
         this.header = document.createElement('h2');
         this.header.className = "Thugware-header";
         this.header.textContent = title;
@@ -25,6 +25,7 @@ export default class {
 
         this.isDragging = false;
         this.offset = { x: 0, y: 0 };
+        this.activeDrawer = null;
 
         this.initDrag();
 
@@ -106,11 +107,116 @@ export default class {
         });
     }
 
-    addButton(title, callback, enabled = false) {
+    syncSettingsToggle(button) {
+        if (!button?.settingsToggle) {
+            return;
+        }
+
+        button.settingsToggle.textContent = button.settingsDrawer?.parentElement ? '−' : '+';
+    }
+
+    closeSettings(button = null) {
+        const buttons = Array.from(this.buttonContainer.querySelectorAll('.Thugware-button'));
+
+        buttons.forEach((entry) => {
+            if (entry.settingsDrawer?.parentElement) {
+                entry.settingsDrawer.remove();
+            }
+
+            entry.settingsDrawer = null;
+            entry.classList.remove('Thugware-settings-open');
+            this.syncSettingsToggle(entry);
+        });
+
+        if (button && button.settingsDrawer?.parentElement) {
+            button.settingsDrawer.remove();
+            button.settingsDrawer = null;
+            button.classList.remove('Thugware-settings-open');
+            this.syncSettingsToggle(button);
+        }
+
+        this.activeDrawer = null;
+    }
+
+    openSettings(button) {
+        if (button.settingsDrawer?.parentElement) {
+            this.closeSettings(button);
+            return;
+        }
+
+        this.closeSettings();
+
+        const config = button?.moduleSettingsConfig || {};
+        const fields = config.fields || [];
+        const title = config.title || `${button?.innerText || 'Module'} Settings`;
+
+        const drawer = document.createElement('div');
+        drawer.className = 'Thugware-settings-drawer';
+
+        if (fields.length) {
+            fields.forEach((field) => {
+                const row = document.createElement('div');
+                row.className = 'Thugware-settings-row';
+
+                const label = document.createElement('span');
+                label.className = 'Thugware-settings-label';
+                label.textContent = field.label || field.name;
+                row.appendChild(label);
+
+                const controlWrap = document.createElement('div');
+                controlWrap.className = 'Thugware-settings-control';
+
+                let input;
+                if (field.type === 'checkbox') {
+                    input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.checked = Boolean(button.moduleSettings?.[field.name] ?? field.default ?? false);
+                    input.addEventListener('change', () => {
+                        button.moduleSettings = button.moduleSettings || {};
+                        button.moduleSettings[field.name] = input.checked;
+                    });
+                } else if (field.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.rows = 2;
+                    input.placeholder = field.placeholder || '';
+                    input.value = button.moduleSettings?.[field.name] ?? field.default ?? '';
+                    input.addEventListener('input', () => {
+                        button.moduleSettings = button.moduleSettings || {};
+                        button.moduleSettings[field.name] = input.value;
+                    });
+                } else {
+                    input = document.createElement('input');
+                    input.type = field.type || 'text';
+                    input.placeholder = field.placeholder || '';
+                    input.value = button.moduleSettings?.[field.name] ?? field.default ?? '';
+                    input.addEventListener('input', () => {
+                        button.moduleSettings = button.moduleSettings || {};
+                        button.moduleSettings[field.name] = input.value;
+                    });
+                }
+
+                input.className = 'Thugware-settings-input';
+                controlWrap.appendChild(input);
+                row.appendChild(controlWrap);
+                drawer.appendChild(row);
+            });
+        }
+
+        button.after(drawer);
+        button.settingsDrawer = drawer;
+        button.classList.add('Thugware-settings-open');
+        this.syncSettingsToggle(button);
+        this.activeDrawer = drawer;
+    }
+
+    addButton(title, callback, enabled = false, settingsConfig = {}) {
         let button = document.createElement('button');
         button.className = "Thugware-button";
         button.innerText = title;
         button.enabled = enabled;
+        button.moduleSettings = { ...(settingsConfig.defaultSettings || {}) };
+        button.moduleSettingsConfig = settingsConfig;
+        button.hasSettings = !!settingsConfig?.fields?.length;
 
         function updateStyle () {
             if (button.enabled) {
@@ -120,14 +226,50 @@ export default class {
             }
         };
 
+        function updateSettingsToggle() {
+            if (button.settingsToggle) {
+                button.settingsToggle.textContent = button.settingsDrawer?.parentElement ? '−' : '+';
+            }
+        }
+
         updateStyle();
 
-        button.addEventListener("click", function () {
+        if (button.hasSettings) {
+            const toggleButton = document.createElement('span');
+            toggleButton.className = 'Thugware-settings-toggle';
+            toggleButton.textContent = '+';
+            toggleButton.setAttribute('aria-hidden', 'true');
+            button.appendChild(toggleButton);
+            button.settingsToggle = toggleButton;
+
+            toggleButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.openSettings(button);
+            });
+        }
+
+        button.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
+            this.openSettings(button);
+        });
+
+        button.addEventListener("click", function (event) {
+            if (event?.button !== undefined && event.button !== 0) {
+                return;
+            }
+
+            const previousState = button.enabled;
             button.enabled = !button.enabled;
             updateStyle();
-            callback();
+
+            const shouldStayEnabled = callback(button);
+            if (shouldStayEnabled === false) {
+                button.enabled = previousState;
+                updateStyle();
+            }
         });
 
         this.buttonContainer.appendChild(button);
+        updateSettingsToggle();
     }
 }
