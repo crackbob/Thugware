@@ -21,8 +21,16 @@ import Panel from "./UI/Panel"
 import config from "./config.js"
 
 let alreadyInjected = !!top?.Thugware || window?.thugbot;
+let isUserscript = performance.now() < 1000;
 
-if (!alreadyInjected) {
+let shouldInject = !alreadyInjected;
+
+// prevent loading in the top frame, if the meeting is in an iframe
+if (isUserscript && window?.getPageLoadEvent) {
+    shouldInject = false;
+}
+
+if (shouldInject) {
     let mainSDKInstance = new SDK(document.getElementById("webclient")?.contentWindow || window);
 
     window.Thugware = mainSDKInstance;
