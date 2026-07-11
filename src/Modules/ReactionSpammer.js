@@ -1,7 +1,7 @@
 export default function ReactionSpammer (button) {
     let mainSDKInstance = this;
     let settings = button?.moduleSettings || {};
-    let reactions = (settings.reactions || window.reactionList.join(", ")).split(",").map(reaction => reaction.trim()).filter(Boolean);
+    let reactions = settings.reactions.split(",").map(reaction => reaction.trim()).filter(Boolean);
 
     if (!reactions.length) {
         mainSDKInstance.hooks.showToast("Add some reactions in the module settings (right click the button)");

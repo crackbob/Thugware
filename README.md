@@ -1,6 +1,6 @@
 # 👳🏿‍♂️ Thugware – Zoom Utility Tool
 
-Zoom thugging utility.
+BEST Zoom thugging utility with the WORST codebase EVER
 
 ---
 

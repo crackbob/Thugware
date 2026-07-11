@@ -34,7 +34,8 @@ if (!alreadyInjected) {
     ThugwarePanel.addButton("Name Spammer", NameSpammer.bind(mainSDKInstance), false, {
         title: "Name Spammer Settings",
         defaultSettings: {
-            names: config.namesList.join(", ")
+            names: config.namesList.join(", "),
+            impersonate: false
         },
         fields: [
             {
@@ -42,6 +43,12 @@ if (!alreadyInjected) {
                 label: "Names",
                 type: "textarea",
                 placeholder: "comma separated names"
+            },
+            {
+                name: "impersonate",
+                label: "Impersonate",
+                type: "checkbox",
+                default: false
             }
         ]
     });
