@@ -13,6 +13,7 @@ import HideReactions from "./Modules/HideReactions";
 import NameSpammer from "./Modules/NameSpammer";
 import ReactionSpammer from "./Modules/ReactionSpammer";
 import RecordMembers from "./Modules/RecordMembers";
+import RemovePopup from "./Modules/RemovePopup.js";
 import SpamRequestAI from "./Modules/SpamRequestAI";
 import SpamSSControl from "./Modules/SpamSSControl";
 import SpoofHardware from "./Modules/SpoofHardware";
@@ -114,6 +115,7 @@ if (shouldInject) {
 
     ThugwarePanel.addButton("Anti Fingerprint", AntiFingerprint.bind(mainSDKInstance), true);
     ThugwarePanel.addButton("Spoof Hardware", SpoofHardware.bind(mainSDKInstance));
+    ThugwarePanel.addButton("Remove Popup", RemovePopup.bind(mainSDKInstance));
 
     AntiFingerprint(); // on by default
 
