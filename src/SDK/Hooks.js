@@ -47,7 +47,7 @@ export default function (scope) {
         },
         
         get sendSocketMessage() {
-            return cache.sendSocketMessage ??= this.findModuleFn(`.WS_AUDIO_DIALOUT_REQ:`);
+            return cache.sendSocketMessage ??= this.findModuleFn(`.WS_CONF_LEAVE_REQ:`);
         },
 
         dispatchSocketMessage (msg) {
