@@ -5,7 +5,7 @@ const meta = `// ==UserScript==
 // @name Thugware
 // @description we do a little thugging
 // @version 1.0.0
-// @author crackbob
+// @author crackbob & opium.best
 // @homepage https://github.com/crackbob/Thugware
 // @supportURL https://github.com/crackbob/Thugware
 // @match *://*.zoom.us/*
@@ -14,7 +14,7 @@ const meta = `// ==UserScript==
 `;
 
 function log(label) {
-  console.log(`[esbuild] ${label} built @ ${new Date().toLocaleTimeString()}`);
+  console.log(`[thugware] ${label} built @ ${new Date().toLocaleTimeString()}`);
 }
 
 function logPlugin(label) {
