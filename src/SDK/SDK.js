@@ -11,6 +11,27 @@ export default class {
     }
 
     get scope() {
-        return this._scope || (document.getElementById("webclient")?.contentWindow || window);
+        if (this._scope) return this._scope;
+
+        const candidates = [];
+        try {
+            const f = document.getElementById("webclient");
+            if (f?.contentWindow) candidates.push(f.contentWindow);
+        } catch {}
+        candidates.push(window);
+
+        // Prefer a same-origin window that actually hosts the meeting app
+        for (const w of candidates) {
+            try {
+                if (
+                    w.MeetingConfig ||
+                    typeof w.sendSocketMessage === "function" ||
+                    w.document?.getElementById("root")
+                ) {
+                    return w;
+                }
+            } catch {}
+        }
+        return window;
     }
 }

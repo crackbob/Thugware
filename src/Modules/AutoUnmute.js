@@ -1,34 +1,39 @@
-function AutoUnmute () {
+import utils from "../utils";
+
+// Keeps you unmuted with video on (useful when the host keeps muting you).
+function AutoUnmute (button) {
     let mainSDKInstance = this;
+
     if (AutoUnmute.interval) {
         clearInterval(AutoUnmute.interval);
         AutoUnmute.interval = undefined;
-    } else {
-        AutoUnmute.interval = setInterval(function () {
-            if (mainSDKInstance.hooks.state.meeting.currentUser.muted) {
-                mainSDKInstance.actions.toggleMute(false);
-            }
-
-            if (!mainSDKInstance.hooks.state.meeting.currentUser.bVideoOn) {
-                mainSDKInstance.actions.toggleVideo(true);
-            }
-
-            if (window.bots) {
-                window.bots.forEach((bot) => {
-                    if (bot?.loaded) { 
-                        if (bot.hooks.state.meeting.currentUser.muted) {
-                            bot.actions.toggleMute(false);
-                        }
-                
-                        if (!bot.hooks.state.meeting.currentUser.bVideoOn) {
-                            bot.actions.toggleVideo(true);
-                        }
-                    }
-                })
-            }
-
-        }, window.spammerSpeed);
+        return;
     }
+
+    const unblock = (target) => {
+        try {
+            const user = target.hooks?.state?.meeting?.currentUser;
+            if (!user) return;
+
+            if (user.muted) {
+                target.actions.toggleMute(false);
+            }
+
+            if (!user.bVideoOn) {
+                try { target.actions.toggleVideo(true); } catch (e) { /* ignore */ }
+            }
+        } catch (e) { /* ignore */ }
+    };
+
+    AutoUnmute.interval = setInterval(function () {
+        unblock(mainSDKInstance);
+
+        if (Array.isArray(window.bots)) {
+            window.bots.forEach((bot) => {
+                if (bot?.loaded) unblock(bot);
+            });
+        }
+    }, utils.getInterval(button?.moduleSettings, 250, 100));
 }
 
 export default AutoUnmute;

@@ -1,3 +1,5 @@
+import utils from "../utils";
+
 function NameSpammer(button) {
     let mainSDKInstance = this;
     let settings = button?.moduleSettings || {};
@@ -5,13 +7,21 @@ function NameSpammer(button) {
     let names = (settings.names || "").split(",").map(name => name.trim()).filter(Boolean);
 
     function getMeetingNames() {
-        const attendeeList = mainSDKInstance?.hooks?.state?.attendeesList?.attendeesList || [];
-        const attendees = Array.isArray(attendeeList)? attendeeList: Object.values(attendeeList || {});
-
-        return [...new Set(attendees.map(attendee => attendee?.displayName?.trim()).filter(Boolean))];
+        try {
+            return [...new Set(mainSDKInstance.hooks.attendees.map(attendee => attendee?.displayName?.trim()).filter(Boolean))];
+        } catch (e) {
+            return [];
+        }
     }
 
     let activeNames = impersonate ? getMeetingNames() : names;
+
+    // Stop first: an empty names list must never trap the button ON.
+    if (NameSpammer.interval) {
+        clearInterval(NameSpammer.interval);
+        NameSpammer.interval = undefined;
+        return;
+    }
 
     if (!activeNames.length) {
         mainSDKInstance.hooks.showToast(
@@ -20,12 +30,6 @@ function NameSpammer(button) {
                 : "Add some names in the module settings (right click the button)"
         );
         return false;
-    }
-
-    if (NameSpammer.interval) {
-        clearInterval(NameSpammer.interval);
-        NameSpammer.interval = undefined;
-        return true;
     }
 
     button.moduleSettings = button.moduleSettings || {};
@@ -44,19 +48,17 @@ function NameSpammer(button) {
         }
 
         currentNameIndex = (currentNameIndex + 1) % activeNames.length;
-        mainSDKInstance.actions.changeUsername(activeNames[currentNameIndex]);
+        try { mainSDKInstance.actions.changeUsername(activeNames[currentNameIndex]); } catch (e) { /* ignore */ }
 
-        if (window.bots) {
+        if (Array.isArray(window.bots)) {
             window.bots.forEach((bot) => {
                 if (bot?.loaded) {
                     currentNameIndex = (currentNameIndex + 1) % activeNames.length;
-                    bot.actions.changeUsername(activeNames[currentNameIndex]);
+                    try { bot.actions.changeUsername(activeNames[currentNameIndex]); } catch (e) { /* ignore */ }
                 }
             });
         }
-    }, window.spammerSpeed);
-
-    return true;
+    }, utils.getInterval(settings, 250, 50));
 }
 
 export default NameSpammer;

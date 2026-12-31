@@ -1,3 +1,4 @@
+// Hides zoom's toast / notification banners.
 let hiding = false;
 
 function HideNotifications () {
@@ -6,13 +7,9 @@ function HideNotifications () {
     const scopedNotification = this.scope.document.getElementById("notificationManager");
     const topNotification = top.document.getElementById("notificationManager");
 
-    if (hiding) {
-        if (scopedNotification) scopedNotification.style.opacity = "0";
-        if (topNotification) topNotification.style.opacity = "1";
-    } else {
-        if (scopedNotification) scopedNotification.style.opacity = "1";
-        if (topNotification) topNotification.style.opacity = "1";
-    }
+    const value = hiding ? "0" : "1";
+    if (scopedNotification) scopedNotification.style.opacity = value;
+    if (topNotification) topNotification.style.opacity = value;
 }
 
 export default HideNotifications;

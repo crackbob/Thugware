@@ -1,4 +1,6 @@
 
+import utils from "../utils";
+
 function addJoinButton () {
     const heading = Array.from(document.querySelectorAll("h1")).find(el => el.textContent == "Join meeting");
 
@@ -29,14 +31,14 @@ function addJoinButton () {
 
 }
 
-function ForceWebJoin () {
+function ForceWebJoin (button) {
     let mainSDKInstance = this;
 
     if (ForceWebJoin.interval) {
         clearInterval(ForceWebJoin.interval);
         ForceWebJoin.interval = undefined;
     } else {
-        ForceWebJoin.interval = setInterval(addJoinButton, 1000);
+        ForceWebJoin.interval = setInterval(addJoinButton, utils.getInterval(button?.moduleSettings, 1000, 200));
         addJoinButton();
     }
 }
